@@ -13,6 +13,8 @@ import swaggerJsdoc from "swagger-jsdoc";
 const app = express();
 dotenv.config();
 
+const PORT = process.env.PORT || 8080;
+
 // CORS konfiqurasiyası
 app.use(
   cors({
@@ -37,16 +39,19 @@ const options = {
 
 // swagger-jsdoc-u işə salırıq
 const swaggerSpec = swaggerJsdoc(options);
-9
+9;
 // Swagger UI-ni xidmətə veririk
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+let isConnected = false;
 const connect = async () => {
+  if (isConnected) return;
   try {
     await mongoose.connect(process.env.MONGO, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
+    isConnected = true;
     console.log("Connected to mongoDB.");
   } catch (error) {
     console.error("MongoDB connection error:", error);
@@ -80,8 +85,12 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Serveri başlatmaq
-app.listen(8801, () => {
-  connect();
-  console.log("Connected to backend.");
-});
+// app.listen(PORT, () => {
+//   connect();
+//   console.log(`Connected to backend. running on port: ${PORT}`);
+// });
+
+export default async function handler(req, res) {
+  await connect();
+  return app(req, res);
+};
