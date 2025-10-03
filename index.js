@@ -85,12 +85,14 @@ app.use((err, req, res, next) => {
   });
 });
 
-// app.listen(PORT, () => {
-//   connect();
-//   console.log(`Connected to backend. running on port: ${PORT}`);
-// });
+if (process.env.NODE_ENV !== "production") {
+  app.listen(PORT, async () => {
+    await connect();
+    console.log(`Server running locally on port ${PORT}`);
+  });
+}
 
 export default async function handler(req, res) {
   await connect();
   return app(req, res);
-};
+}
