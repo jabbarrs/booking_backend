@@ -18,7 +18,10 @@ const PORT = process.env.PORT || 8080;
 // CORS konfiqurasiyası
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: [
+      "http://localhost:5173", //local ucun
+      "https://bookingcom-three.vercel.app" //deployment ucun
+    ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
